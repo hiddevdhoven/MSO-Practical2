@@ -1,9 +1,9 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
-using MsoPractical2;
+using Avalonia.Platform.Storage;
 using System;
-using System.Diagnostics;
+using System.IO;
 using System.Linq;
 
 namespace MsoPractical2.GUI;
@@ -12,11 +12,18 @@ public partial class MainWindow : Window
 {
     private readonly GridPainter painter = new();
     private readonly Main app;
+    private readonly GUIOutput guiOutput;
+    private readonly ProgramSelection selection;
 
     public MainWindow() {
         InitializeComponent();
         SetSizeAndPosition();
-        app = new Main(new GUIOutput(ConsoleTextBox));
+        guiOutput = new GUIOutput(ConsoleTextBox);
+        app = new Main(guiOutput);
+
+        selection = new ProgramSelection(app.savedPrograms.Keys, app.savedLevels.Keys);
+        ProgramsList.ItemsSource = selection.Programs;
+        LevelsList.ItemsSource = selection.Levels;
 
         var level = app.savedLevels.Values.FirstOrDefault();
         painter.Paint(GridCanvas, level);
@@ -42,7 +49,54 @@ public partial class MainWindow : Window
         Position = new PixelPoint(left, top);
     }
 
-    private void Button_OnClick(object? sender, RoutedEventArgs e) {
-        Debug.WriteLine("Click!");
+    private void ProgramsList_Select(object? sender, SelectionChangedEventArgs e) {
+        if (ProgramsList.SelectedItem is not string programName) return;
+        selection.SelectProgram(programName);
+        LevelsList.SelectedItem = null;
+        FromFileButton.Classes.Remove("selected");
+        ImportButton.Content = "Import selected program";
+        ImportButton.IsEnabled = true;
+    }
+
+    private void LevelsList_Select(object? sender, SelectionChangedEventArgs e) {
+        if (LevelsList.SelectedItem is not string levelName) return;
+        selection.SelectLevel(levelName);
+        ProgramsList.SelectedItem = null;
+        FromFileButton.Classes.Remove("selected");
+        ImportButton.Content = "Import selected level";
+        ImportButton.IsEnabled = true;
+    }
+
+    private async void FromFileButton_OnClick(object? sender, RoutedEventArgs e) {
+        if (selection.SelectedFilePath is not null) {
+            selection.ClearSelectedFile();
+            FromFileButton.Classes.Remove("selected");
+            ImportButton.Content = "Import";
+            ImportButton.IsEnabled = false;
+        }
+
+        var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions {
+            Title = "Select a program or level file",
+            AllowMultiple = false
+        });
+        if (files.Count == 0) return;
+
+        string filePath = files[0].Path.LocalPath;
+        selection.SelectFile(filePath);
+        ProgramsList.SelectedItem = null;
+        LevelsList.SelectedItem = null;
+        FromFileButton.Classes.Remove("selected");
+        FromFileButton.Classes.Add("selected");
+        ImportButton.Content = $"Import \"{Path.GetFileName(filePath)}\"";
+        ImportButton.IsEnabled = true;
+    }
+
+    private void ImportButton_OnClick(object? sender, RoutedEventArgs e) {
+        selection.ActivateSelection();
+        ProgramsList.SelectedItem = null;
+        LevelsList.SelectedItem = null;
+        FromFileButton.Classes.Remove("selected");
+        ImportButton.Content = "Import";
+        ImportButton.IsEnabled = false;
     }
 }

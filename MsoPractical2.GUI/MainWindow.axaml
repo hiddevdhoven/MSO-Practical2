@@ -6,6 +6,36 @@
         MinWidth="960" MinHeight="540"
         x:Class="MsoPractical2.GUI.MainWindow"
         Title="MsoPractical2.GUI">
+    <Window.Styles>
+        <Style Selector="ListBoxItem">
+            <Setter Property="Padding" Value="12,4,12,4" />
+        </Style>
+        <!-- nightmare styles for making "From file" button look like ListBox items -->
+        <Style Selector="Button.file-picker-btn">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource SystemControlForegroundBaseHighBrush}" />
+            <Setter Property="Padding" Value="12,4,12,4" />
+            <Setter Property="CornerRadius" Value="0" />
+        </Style>
+        <Style Selector="Button.file-picker-btn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SystemControlHighlightListLowBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource SystemControlHighlightAltBaseHighBrush}" />
+        </Style>
+        <Style Selector="Button.file-picker-btn:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SystemControlHighlightListMediumBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource SystemControlHighlightAltBaseHighBrush}" />
+        </Style>
+        <Style Selector="Button.file-picker-btn.selected /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SystemControlHighlightListAccentLowBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource SystemControlHighlightAltBaseHighBrush}" />
+        </Style>
+        <Style Selector="Button.file-picker-btn.selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SystemControlHighlightListAccentMediumBrush}" />
+        </Style>
+        <Style Selector="Button.file-picker-btn.selected:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SystemControlHighlightListAccentHighBrush}" />
+        </Style>
+    </Window.Styles>
     <!-- Divide available width in a 20:45:35 ratio -->
     <Grid ColumnDefinitions="20*,45*,35*" ColumnSpacing="16" Margin="16">
 
@@ -15,10 +45,27 @@
             <Grid Grid.Column="0" RowDefinitions="Auto,50*,50*" RowSpacing="12">
                 <TextBlock Grid.Row="0" Text="Load/Save Programs" FontSize="20" FontWeight="SemiBold" />
                 <Border Grid.Row="1" Padding="12" Background="#F4F4F4" BorderBrush="#D0D0D0" BorderThickness="1">
-                    <StackPanel Spacing="8">
-                        <TextBlock Text="Load a program" FontSize="16" FontWeight="SemiBold" />
-                        <Button Background="LightGreen" Click="Button_OnClick">Import</Button>
-                    </StackPanel>
+                    <Grid RowDefinitions="Auto,*,Auto" RowSpacing="8">
+                        <TextBlock Grid.Row="0" Text="Load a program" FontSize="16" FontWeight="SemiBold" />
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                            <Border BorderBrush="#E0E0E0" BorderThickness="1" Padding="8">
+                                <StackPanel Spacing="8">
+                                    <StackPanel Spacing="4">
+                                        <TextBlock Text="Programs" FontWeight="Bold" />
+                                        <ListBox x:Name="ProgramsList" SelectionChanged="ProgramsList_Select" ScrollViewer.VerticalScrollBarVisibility="Disabled" />
+                                    </StackPanel>
+                                    <Border Height="1" Background="#E0E0E0" />
+                                    <StackPanel Spacing="4">
+                                        <TextBlock Text="Levels" FontWeight="Bold" />
+                                        <ListBox x:Name="LevelsList" SelectionChanged="LevelsList_Select" ScrollViewer.VerticalScrollBarVisibility="Disabled" />
+                                    </StackPanel>
+                                    <Border Height="1" Background="#E0E0E0" />
+                                    <Button x:Name="FromFileButton" Classes="file-picker-btn" HorizontalContentAlignment="Left" Click="FromFileButton_OnClick">From file</Button>
+                                </StackPanel>
+                            </Border>
+                        </ScrollViewer>
+                        <Button x:Name="ImportButton" Grid.Row="2" Background="LightGreen" IsEnabled="False" Click="ImportButton_OnClick">Import</Button>
+                    </Grid>
                 </Border>
                 <Border Grid.Row="2" Padding="12" Background="#F4F4F4" BorderBrush="#D0D0D0" BorderThickness="1">
                     <StackPanel Spacing="8">
@@ -62,7 +109,7 @@
                         <TextBlock Text="Controls" FontSize="16" FontWeight="SemiBold" />
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <Button Background="LightGreen">Run</Button>
-                            <Button>Pause</Button>
+                            <Button Background="Khaki">Pause</Button>
                             <Button Background="Plum">Calculate</Button>
                             <Button Background="LightCoral">Reset</Button>
                         </StackPanel>
