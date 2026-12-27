@@ -11,11 +11,12 @@ namespace MsoPractical2.GUI;
 public partial class MainWindow : Window
 {
     private readonly GridPainter painter = new();
-    private readonly Main app = new();
+    private readonly Main app;
 
     public MainWindow() {
         InitializeComponent();
         SetSizeAndPosition();
+        app = new Main(new GUIOutput(ConsoleTextBox));
 
         var level = app.savedLevels.Values.FirstOrDefault();
         painter.Paint(GridCanvas, level);

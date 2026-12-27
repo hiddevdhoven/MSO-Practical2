@@ -11,13 +11,15 @@ public class Main {
     private readonly LevelImporter levelImporter;
 
     // Create the application and load predefined programs
-    public Main() {
-        output = new ConsoleOutput();
+    public Main(Output? output = null) {
+        // default to ConsoleOutput if one isn't provided
+        this.output = output ?? new ConsoleOutput();
         input = new Input();
         programImporter = new ProgramImporter(savedPrograms);
         levelImporter = new LevelImporter(savedLevels);
         CreatePredefinedPrograms();
         CreatePredefinedLevels();
+        this.output.Display("Program started!\n");
     }
 
     // Logic loop, runs until the user exits the application
