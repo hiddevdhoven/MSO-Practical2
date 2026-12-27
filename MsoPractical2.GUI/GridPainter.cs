@@ -11,6 +11,7 @@ namespace MsoPractical2.GUI
         private readonly double cellSize;
 
         private static readonly IBrush FreeBrush = Brushes.White;
+        private static readonly IBrush StartBrush = Brushes.LightBlue;
         private static readonly IBrush BlockedBrush = Brushes.DimGray;
         private static readonly IBrush FinishBrush = Brushes.LightGreen;
         private static readonly IBrush LineBrush = Brushes.Gray;
@@ -44,10 +45,10 @@ namespace MsoPractical2.GUI
         }
 
         private static IBrush GetBrush(CellType type) => type switch {
-            CellType.Blocked => Brushes.DimGray,
-            CellType.Start => Brushes.LightBlue,
-            CellType.Finish => Brushes.LightGreen,
-            _ => Brushes.White
+            CellType.Blocked => BlockedBrush,
+            CellType.Start => StartBrush,
+            CellType.Finish => FinishBrush,
+            _ => FreeBrush
         };
 
     }
