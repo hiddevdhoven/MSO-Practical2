@@ -93,6 +93,16 @@ public partial class MainWindow : Window
 
     private void ImportButton_OnClick(object? sender, RoutedEventArgs e) {
         selection.ActivateSelection();
+        try {
+            if (selection.ActiveProgramName is not null) {
+                app.SelectProgram(selection.ActiveProgramName);
+            } else if (selection.ActiveFilePath is not null) {
+                app.SelectProgramFromFile(selection.ActiveFilePath);
+            }
+        } catch (Exception ex) {
+            guiOutput.Display($"Failed to load program: {ex.Message}");
+        }
+
         ProgramsList.SelectedItem = null;
         LevelsList.SelectedItem = null;
         FromFileButton.Classes.Remove("selected");

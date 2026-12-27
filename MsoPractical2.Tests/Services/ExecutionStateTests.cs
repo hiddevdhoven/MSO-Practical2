@@ -32,9 +32,29 @@ public class ExecutionStateTests
         var program = new Program(instructions: commands);
         var executionState = new ExecutionState(program);
 
-        Assert.DoesNotThrow(() => executionState.Execute());
+        Assert.DoesNotThrow(() => executionState.FullyExecute());
         Assert.That(executionState.ActionLog, Has.Count.EqualTo(2));
         Assert.That(executionState.ActionLog[0], Is.EqualTo("Move 5"));
         Assert.That(executionState.ActionLog[1], Is.EqualTo("Turn right"));
+    }
+
+    [Test]
+    public void ExecutionStateLoadsLevel() {
+        var level = new Level("test", new CellType[3, 2]);
+        var executionState = new ExecutionState(new Program());
+
+        executionState.AttachLevel(level);
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(executionState.Grid.Cells, Is.SameAs(level.cells));
+            Assert.That(executionState.Grid.EdgeX, Is.EqualTo(3));
+            Assert.That(executionState.Grid.EdgeY, Is.EqualTo(2));
+            Assert.That(executionState.Grid.IsGridEdge(new Coordinate(0, 0)), Is.False);
+            Assert.That(executionState.Grid.IsGridEdge(new Coordinate(2, 1)), Is.False);
+            Assert.That(executionState.Grid.IsGridEdge(new Coordinate(-1, 0)), Is.True);
+            Assert.That(executionState.Grid.IsGridEdge(new Coordinate(0, -1)), Is.True);
+            Assert.That(executionState.Grid.IsGridEdge(new Coordinate(3, 1)), Is.True);
+            Assert.That(executionState.Grid.IsGridEdge(new Coordinate(2, 2)), Is.True);
+        }
     }
 }

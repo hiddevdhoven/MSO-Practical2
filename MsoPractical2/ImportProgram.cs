@@ -14,18 +14,20 @@ public partial class ProgramImporter(IDictionary<string, Program> savedPrograms)
     [GeneratedRegex(@"^Repeat (\d+) times$")]
     private static partial Regex RepeatPattern();
 
-    // Imports a text file, and stores it under its file name in savedPrograms (same Dictionary as in Main)
-    public string ImportProgram(string filePath, bool readOnly = false) {
+    // Imports a text file, optionally storing it under its file name in savedPrograms
+    public Program ImportProgram(string filePath, bool readOnly = false, bool temporary = false) {
         if (!File.Exists(filePath))
             throw new FileNotFoundException("Program file was not found.", filePath);
         string name = Path.GetFileNameWithoutExtension(filePath);
         var program = new Program(readOnly, Parse(File.ReadAllLines(filePath), name));
+        if (temporary) return program;
+
         // Check if savedPrograms already contains a program with the same name, and if so, throw an exception
         if (savedPrograms.ContainsKey(name)) {
             throw new InvalidOperationException($"A program with named '{name}' already exists.");
         }
         savedPrograms.Add(name, program);
-        return name;
+        return program;
     }
 
     // Parser that turns a list of lines into a list of Command objects

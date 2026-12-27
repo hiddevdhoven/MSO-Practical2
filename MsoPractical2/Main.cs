@@ -10,6 +10,9 @@ public class Main {
     private readonly ProgramImporter programImporter;
     private readonly LevelImporter levelImporter;
 
+    // Only used for tracking GUI program state
+    public ExecutionState? ProgramState { get; private set; }
+
     // Create the application and load predefined programs
     public Main(Output? output = null) {
         // default to ConsoleOutput if one isn't provided
@@ -60,9 +63,25 @@ public class Main {
         }
         var execution = new ExecutionState(selectedProgram);
         output.Display($"Running {programName}...");
-        execution.Execute();
+        execution.FullyExecute();
         output.Display(String.Join(", ", execution.ActionLog) + ".");
         output.Display(execution.GetEndState());
+    }
+
+    // selecting a predefined program from the GUI by name
+    public void SelectProgram(string programName) {
+        ProgramState = null;
+        if (!savedPrograms.TryGetValue(programName, out var program))
+            throw new KeyNotFoundException($"Program {programName} not found.");
+
+        ProgramState = new ExecutionState(program);
+    }
+
+    // selecting a program from the GUI by path
+    public void SelectProgramFromFile(string filePath) {
+        ProgramState = null;
+        var program = programImporter.ImportProgram(filePath, readOnly: false, temporary: true);
+        ProgramState = new ExecutionState(program);
     }
 
     // Shows metrics about a program
@@ -81,7 +100,8 @@ public class Main {
     // Attempt to import a program and catch errors
     private void TryImport(string filePath) {
         try {
-            string name = programImporter.ImportProgram(filePath);
+            programImporter.ImportProgram(filePath);
+            string name = Path.GetFileNameWithoutExtension(filePath);
             output.Display($"Imported {name}.");
         } catch (FileNotFoundException ex) {
             output.Display($"Program path was invalid: {ex.Message}");

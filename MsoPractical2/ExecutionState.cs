@@ -6,7 +6,7 @@ namespace MsoPractical2;
 public class ExecutionState
 {
     private readonly Program program;
-    private readonly Grid grid;
+    private Grid grid;
     private readonly List<Character> characters;
     private readonly List<string> actionLog = new();
 
@@ -15,17 +15,31 @@ public class ExecutionState
         this.program = program ?? throw new ArgumentNullException(nameof(program));
         characters = new List<Character> { new MovableCharacter(0) };
         grid = new Grid();
-        foreach (var character in characters) {
-            grid.UpdatePosition(character.Id, new Position(character.Location, character.Facing));
-        }
+        UpdateGridPositions();
     }
 
     public Grid Grid => grid;
+
+    // Level (if applicable) is only attached when we start going through the program
+    public void AttachLevel(Level level) {
+        ArgumentNullException.ThrowIfNull(level);
+        grid = new Grid(level);
+        UpdateGridPositions();
+    }
     public List<string> ActionLog => actionLog;
     public List<Character> Characters => characters;
 
+    // progress program state by one tick
+    public void Tick() { }
+
+    // Initialise character positions (usually for a new grid)
+    private void UpdateGridPositions() {
+        foreach (var character in characters)
+            grid.UpdatePosition(character.Id, new Position(character.Location, character.Facing));
+    }
+
     // Executes every command in the program
-    public void Execute() {
+    public void FullyExecute() {
         foreach (var character in characters) {
             if (!program.CheckValidity(character))
                 throw new InvalidOperationException("The program contains an invalid command.");
