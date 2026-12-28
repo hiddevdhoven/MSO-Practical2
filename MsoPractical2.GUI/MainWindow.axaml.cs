@@ -100,7 +100,7 @@ public partial class MainWindow : Window
         string fileType = (selection.ActiveFileType == ProgramSelection.FileType.Program) ? "program "
             : (selection.ActiveFileType == ProgramSelection.FileType.Level) ? "level "
             : "";
-        ImportButton.Content = $"Import {fileType}{Path.GetFileNameWithoutExtension(filePath)}";
+        ImportButton.Content = $"Import {fileType}'{Path.GetFileNameWithoutExtension(filePath)}'";
         ImportButton.IsEnabled = true;
     }
 

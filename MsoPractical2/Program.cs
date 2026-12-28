@@ -5,8 +5,11 @@ namespace MsoPractical2;
 // Program with a list of commands
 public class Program
 {
+    public string name;
+
     // Create an empty list if no instructions are provided
-    public Program(bool readOnly = false, IEnumerable<Command>? instructions = null) {
+    public Program(bool readOnly = false, IEnumerable<Command>? instructions = null, string name = "Undefined") {
+        this.name = name;
         ReadOnly = readOnly;
         Instructions = instructions?.ToList() ?? new List<Command>();
     }

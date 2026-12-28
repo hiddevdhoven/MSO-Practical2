@@ -77,6 +77,7 @@ public class Main {
             throw new KeyNotFoundException($"Program {programName} not found.");
 
         ProgramState = new ExecutionState(program);
+        output.Display($"Loaded program '{programName}'");
     }
 
     // selecting a program from the GUI by path
@@ -84,6 +85,7 @@ public class Main {
         ProgramState = null;
         var program = programImporter.ImportProgram(filePath, readOnly: false, temporary: true);
         ProgramState = new ExecutionState(program);
+        output.Display($"Loaded custom program '{program.name}'");
     }
 
     // selecting a predefined level from the GUI by name
@@ -92,11 +94,13 @@ public class Main {
             throw new KeyNotFoundException($"Level {levelName} not found.");
 
         CurrentLevel = level;
+        output.Display($"Loaded level '{levelName}'");
     }
 
     // selecting a level from the GUI by path
     public void LoadLevelFromFile(string filePath) {
         CurrentLevel = levelImporter.ImportLevel(filePath, temporary: true);
+        output.Display($"Loaded custom level '{CurrentLevel.name}'");
     }
 
     // Shows metrics about a program

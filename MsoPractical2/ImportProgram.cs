@@ -19,7 +19,7 @@ public partial class ProgramImporter(IDictionary<string, Program> savedPrograms)
         if (!File.Exists(filePath))
             throw new FileNotFoundException("Program file was not found.", filePath);
         string name = Path.GetFileNameWithoutExtension(filePath);
-        var program = new Program(readOnly, Parse(File.ReadAllLines(filePath), name));
+        var program = new Program(readOnly, Parse(File.ReadAllLines(filePath), name), name);
         if (temporary) return program;
 
         // Check if savedPrograms already contains a program with the same name, and if so, throw an exception
