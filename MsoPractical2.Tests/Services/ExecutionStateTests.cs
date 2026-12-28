@@ -57,4 +57,31 @@ public class ExecutionStateTests
             Assert.That(executionState.Grid.IsGridEdge(new Coordinate(2, 2)), Is.True);
         }
     }
+
+    [Test]
+    public void ExecutionStateRepeatsUntilWallAhead() {
+        var cells = new CellType[4, 1];
+        cells[3, 0] = CellType.Blocked;
+        var repeatUntil = new RepeatUntil(UntilConditions.WallAhead, new List<Command> { new Move(1) });
+        var executionState = new ExecutionState(new Program(instructions: new List<Command> { repeatUntil }));
+        executionState.AttachLevel(new Level("test", cells));
+
+        executionState.FullyExecute();
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(executionState.Characters[0].Location, Is.EqualTo(new Coordinate(2, 0)));
+            Assert.That(executionState.ActionLog, Has.Count.EqualTo(2));
+        }
+    }
+
+    [Test]
+    public void ExecutionStateRepeatsUntilGridEdge() {
+        var repeatUntil = new RepeatUntil(UntilConditions.GridEdge, new List<Command> { new Move(1) });
+        var executionState = new ExecutionState(new Program(instructions: new List<Command> { repeatUntil }));
+        executionState.AttachLevel(new Level("test", new CellType[3, 1]));
+
+        executionState.FullyExecute();
+
+        Assert.That(executionState.Characters[0].Location, Is.EqualTo(new Coordinate(2, 0)));
+    }
 }

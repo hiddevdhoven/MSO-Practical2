@@ -56,7 +56,7 @@ public class MetricsStateTests
 
     [Test]
     public void MetricsStateCalculatesCorrectly3() {
-        var innerRepeat = new Repeat(2, new List<Command> { new Move(5) });
+        var innerRepeat = new RepeatUntil(UntilConditions.GridEdge, new List<Command> { new Move(1) });
         var outerRepeat = new Repeat(3, new List<Command> { innerRepeat });
         var commands = new List<Command> { outerRepeat };
         var program = new Program(instructions: commands);

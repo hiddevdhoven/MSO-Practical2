@@ -25,6 +25,12 @@ public class Repeat : Command
                 command.Execute(character);
     }
 
+    public override void Execute(Character character, Grid grid) {
+        for (int i = 0; i < Times; i++)
+            foreach (var command in Instructions)
+                command.Execute(character, grid);
+    }
+
     public override string LogMessage() => $"Repeat {Times} times";
 
     // Visits this command and all nested commands

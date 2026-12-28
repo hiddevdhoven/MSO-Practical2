@@ -47,13 +47,19 @@ public class MetricsState : IVisitor
         commandCount++;
         repeatCount++;
     }
+    public void Visit(RepeatUntil repeatUntil) {
+        commandCount++;
+        repeatCount++;
+    }
 
     // Calculates nesting for a list of instructions (recursive)
     private static int GetNesting(Command command) {
         if (command is Repeat repeat) {
-            return 1 + repeat.Instructions.Max(GetNesting);
-        } else {
-            return 0;
+            return 1 + (repeat.Instructions.Count == 0 ? 0 : repeat.Instructions.Max(GetNesting));
         }
+        if (command is RepeatUntil repeatUntil) {
+            return 1 + (repeatUntil.Instructions.Count == 0 ? 0 : repeatUntil.Instructions.Max(GetNesting));
+        }
+        return 0;
     }
 }

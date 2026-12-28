@@ -67,6 +67,13 @@ public class ExecutionState
             return;
         }
 
+        if (command is RepeatUntil repeatUntil) {
+            while (!repeatUntil.CheckCondition(character, grid))
+                foreach (var instruction in repeatUntil.Instructions)
+                    ExecuteCommand(instruction, character);
+            return;
+        }
+
         command.Execute(character);
         actionLog.Add(command.LogMessage());
         grid.UpdatePosition(character.Id, new Position(character.Location, character.Facing));

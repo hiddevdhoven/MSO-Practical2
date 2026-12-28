@@ -11,8 +11,10 @@ public partial class ProgramImporter(IDictionary<string, Program> savedPrograms)
     private static partial Regex MovePattern();
     [GeneratedRegex(@"^Turn (left|right)$")]
     private static partial Regex TurnPattern();
-    [GeneratedRegex(@"^Repeat (\d+) times$")]
+    [GeneratedRegex(@"^Repeat (\d+)(?: times)?$")]
     private static partial Regex RepeatPattern();
+    [GeneratedRegex(@"^RepeatUntil (WallAhead|GridEdge)$")]
+    private static partial Regex RepeatUntilPattern();
 
     // Imports a text file, optionally storing it under its file name in savedPrograms
     public Program ImportProgram(string filePath, bool readOnly = false, bool temporary = false) {
@@ -33,8 +35,8 @@ public partial class ProgramImporter(IDictionary<string, Program> savedPrograms)
     // Parser that turns a list of lines into a list of Command objects
     private static List<Command> Parse(string[] lines, string name) {
         var cmdList = new List<Command>();
-        // Use a stack to manage the current indentation level and the latest Repeat command
-        var stack = new Stack<(int Indent, Repeat Repeat)>();
+        // Use a stack to manage the current indentation level and the latest Repeat(Until) command
+        var stack = new Stack<(int Indent, List<Command> Instructions)>();
 
         for (int l = 0; l < lines.Length; l++) {
             string rawLine = lines[l];
@@ -54,14 +56,16 @@ public partial class ProgramImporter(IDictionary<string, Program> savedPrograms)
             // If not on the base level, there should be a parent Repeat commend with indent -1, and we add the command to its instructions
             else if (indent == stack.Peek().Indent + 1)
                 // This same Repeat command was already added to cmdList or to its parent Repeat command
-                stack.Peek().Repeat.Instructions.Add(command);
+                stack.Peek().Instructions.Add(command);
             else
                 throw new FormatException($"Unexpected indentation! {errorLoc}");
 
-            // If the command is a Repeat command, push it onto the stack
+            // If the command is a Repeat(Until) command, push its instructions onto the stack
             // It has already been added to cmdList or to its parent Repeat command
             if (command is Repeat repeat)
-                stack.Push((indent, repeat));
+                stack.Push((indent, repeat.Instructions));
+            else if (command is RepeatUntil repeatUntil)
+                stack.Push((indent, repeatUntil.Instructions));
         }
 
         return cmdList;
@@ -91,6 +95,10 @@ public partial class ProgramImporter(IDictionary<string, Program> savedPrograms)
         var repeat = RepeatPattern().Match(line);
         if (repeat.Success)
             return new Repeat(int.Parse(repeat.Groups[1].Value));
+
+        var repeatUntil = RepeatUntilPattern().Match(line);
+        if (repeatUntil.Success)
+            return new RepeatUntil(Enum.Parse<UntilConditions>(repeatUntil.Groups[1].Value));
 
         throw new FormatException($"Invalid command '{line}'! {errorLoc}");
     }

@@ -31,6 +31,16 @@ public class Grid
         return false;
     }
 
+    public bool IsWall(Coordinate location) {
+        if (IsInfinite) return false;
+
+        // IsWall check also counts grid edges
+        if (IsGridEdge(location)) return true;
+        if (Cells?[location.X, location.Y] == CellType.Blocked) return true;
+
+        return false;
+    }
+
     // Saves or updates a character's position
     public void UpdatePosition(int characterId, Position position) {
         charPositions[characterId] = position;
