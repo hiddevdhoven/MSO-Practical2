@@ -14,17 +14,19 @@ namespace MsoPractical2
             ['S'] = CellType.Start,
             ['F'] = CellType.Finish,
         };
-        public string ImportLevel(string filePath, bool readOnly = false) {
+        public Level ImportLevel(string filePath, bool readOnly = false, bool temporary = false) {
             if (!File.Exists(filePath))
                 throw new FileNotFoundException("Level file was not found.", filePath);
             string name = Path.GetFileNameWithoutExtension(filePath);
             var level = new Level(name, (Parse(File.ReadAllLines(filePath))));
-            // Check if savedLevels already contains a program with the same name, and if so, throw an exception
+            if (temporary) return level;
+
+            // Check if savedLevels already contains a level with the same name, and if so, throw an exception
             if (savedLevels.ContainsKey(name)) {
                 throw new InvalidOperationException($"A Level with named '{name}' already exists.");
             }
             savedLevels.Add(name, level);
-            return name;
+            return level;
         }
 
         // Parser that turns a list of lines into a Cell Grid

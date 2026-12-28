@@ -8,8 +8,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-	  <None Update="PreDefinedLevels\**\*.txt" CopyToOutputDirectory="PreserveNewest" />
-	  <None Update="PreDefinedPrograms\*.txt">
+	  <None Update="PreDefinedLevels\**\*.msolevel" CopyToOutputDirectory="PreserveNewest" />
+	  <None Update="PreDefinedPrograms\*.msoprogr">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
   </ItemGroup>

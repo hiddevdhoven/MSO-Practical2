@@ -6,12 +6,14 @@ public class Main {
     public readonly Dictionary<string, Level> savedLevels = new();
     private readonly Output output;
     private readonly Input input;
-    // Imports programs from .txt files
+
+    // Imports program or level files
     private readonly ProgramImporter programImporter;
     private readonly LevelImporter levelImporter;
 
-    // Only used for tracking GUI program state
+    // Only used for tracking GUI program/level state
     public ExecutionState? ProgramState { get; private set; }
+    public Level? CurrentLevel { get; private set;}
 
     // Create the application and load predefined programs
     public Main(Output? output = null) {
@@ -25,7 +27,7 @@ public class Main {
         this.output.Display("Program started!\n");
     }
 
-    // Logic loop, runs until the user exits the application
+    // Logic loop (for console), runs until the user exits the application
     public void Run() {
         while (true) {
             var sortedKeys = savedPrograms.Keys.ToArray();
@@ -84,6 +86,19 @@ public class Main {
         ProgramState = new ExecutionState(program);
     }
 
+    // selecting a predefined level from the GUI by name
+    public void LoadLevel(string levelName) {
+        if (!savedLevels.TryGetValue(levelName, out var level))
+            throw new KeyNotFoundException($"Level {levelName} not found.");
+
+        CurrentLevel = level;
+    }
+
+    // selecting a level from the GUI by path
+    public void LoadLevelFromFile(string filePath) {
+        CurrentLevel = levelImporter.ImportLevel(filePath, temporary: true);
+    }
+
     // Shows metrics about a program
     private void ShowMetrics(string programName) {
         if (!savedPrograms.TryGetValue(programName, out var selectedProgram)) {
@@ -115,7 +130,7 @@ public class Main {
     // Imports all predefined programs in the PreDefinedPrograms folder
     private void CreatePredefinedPrograms() {
         string folder = Path.Combine(AppContext.BaseDirectory, "PreDefinedPrograms");
-        foreach (string filePath in Directory.GetFiles(folder, "*.txt")) {
+        foreach (string filePath in Directory.GetFiles(folder, "*.msoprogr")) {
             try {
                 programImporter.ImportProgram(filePath, true);
             } catch (FileNotFoundException ex) {
@@ -127,7 +142,7 @@ public class Main {
     }
     private void CreatePredefinedLevels() {
         string folder = Path.Combine(AppContext.BaseDirectory, "PreDefinedLevels");
-        foreach (string filePath in Directory.GetFiles(folder, "*.txt")) {
+        foreach (string filePath in Directory.GetFiles(folder, "*.msolevel")) {
             try {
                 levelImporter.ImportLevel(filePath, true);
             } catch (FileNotFoundException ex) {
